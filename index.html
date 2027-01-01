@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Notatii</title>
-<meta name="apple-mobile-web-app-title" content="Notatii">
+<title>Notati</title>
+<meta name="apple-mobile-web-app-title" content="Notati">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -251,7 +251,7 @@ const paintAccount=u=>{const t=u?'تسجيل الخروج':'تسجيل الدخ�
 if(ready())firebase.auth().onAuthStateChanged(paintAccount);
 const tell=t=>{menu(false);$('msg').textContent=t;alert(t)};
 account.onclick=async()=>{if(!ready()){tell('مكتبة جوجل ما اتحملتش. اتأكد من النت وحدّث الصفحة.');return}const auth=firebase.auth();
-try{if(!auth.currentUser){await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());return}
+try{if(!auth.currentUser){const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await auth.signInWithPopup(provider);return}
 if(!navigator.onLine){tell('اتصل بالنت الأول عشان نوتاتك تترفع.');return}await firebase.firestore().waitForPendingWrites();await auth.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()}catch(e){tell('ما قدرتش أكمل: '+(e.code||e.message))}};
 function makePdf(many){const W=1240,H=1754,M=100,pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});let c,x,y,pages=0;
 const flush=()=>{if(!c)return;if(pages++)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,595.28,841.89)};
