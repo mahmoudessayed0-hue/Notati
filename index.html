@@ -204,7 +204,7 @@ document.querySelector('label[for=filter]').remove();const lr=$('lockset').paren
 const ic=(id,p)=>$(id).insertAdjacentHTML('afterbegin',svg(p));
 ic('backup','<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>');ic('load','<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>');ic('clean','<path d="M14 4l6 6-9 9H6l-3-3zM9 9l6 6M11 20h10"/>');
 for(const[id,p]of[['filter','<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>'],['sort','<path d="M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4"/>']]){const w=document.createElement('div');w.className='mi';w.innerHTML=svg(p);$(id).before(w);w.append($(id))}
-document.head.insertAdjacentHTML('beforeend','<style>#menu>button:not(#close),#menu>.mi{display:flex;align-items:center;gap:10px;width:100%;text-align:right}#menu>button svg,.mi svg{flex-shrink:0}.mi{padding:0 12px}.mi select{flex:1;min-width:0}.mi:has(select[hidden]){display:none!important}#menu>#lockset{justify-content:center}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>#menu>button:not(#close),#menu>.mi{display:flex;align-items:center;gap:10px;width:100%;text-align:right}#menu>button svg,.mi svg{flex-shrink:0}.mi{padding:0 12px}.mi select{flex:1;min-width:0}.mi:has(select[hidden]){display:none!important}#menu>#lockset,#menu>#account{justify-content:center}</style>');
 const el=(tag,id,text)=>{const e=document.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;return e};
 const selrestore=el('button','selrestore','↩ استرجاع');selrestore.hidden=true;$('selall').after(selrestore);
 selrestore.onclick=()=>{const s=chosen();if(!s.length)return;s.forEach(n=>{n.trash=0;push(n)});stopPick();save();show();$('msg').textContent='رجع '+s.length+' نوتة'};
@@ -247,7 +247,7 @@ $('pin').addEventListener('click',paintPin);const pinShow=show;show=function(){p
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const account=document.createElement('button');account.id='account';$('lockset').before(account);account.style.marginTop='auto';$('lockset').style.marginTop='0';
 const ready=()=>!!(window.firebase&&firebase.apps.length);
-const paintAccount=u=>{account.innerHTML=svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')+(u?' تسجيل الخروج':' تسجيل الدخول بجوجل')};paintAccount(null);
+const paintAccount=u=>{const t=u?'تسجيل الخروج':'تسجيل الدخول بجيميل';account.innerHTML=svg(u?'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>':'<path d="M19 7a8.5 8.5 0 1 0 1.5 5H12"/>');account.setAttribute('aria-label',t);TIPS.account=t};account.style.justifyContent='center';paintAccount(null);
 if(ready())firebase.auth().onAuthStateChanged(paintAccount);
 const tell=t=>{menu(false);$('msg').textContent=t;alert(t)};
 account.onclick=async()=>{if(!ready()){tell('مكتبة جوجل ما اتحملتش. اتأكد من النت وحدّث الصفحة.');return}const auth=firebase.auth();
