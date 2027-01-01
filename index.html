@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Notatii</title>
+<meta name="apple-mobile-web-app-title" content="Notatii">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,7 +36,7 @@ body{font-family:Cairo,system-ui,sans-serif!important}main{padding-bottom:90px!i
 <body>
 <div id="lock" hidden style="max-width:320px;margin:30vh auto;padding:14px;display:flex;flex-direction:column;gap:10px"><input id="pass" type="password" placeholder="كلمة السر"><button id="unlock">فتح</button><small id="wrong"></small></div>
 <main>
-<div class="row"><button id="menuBtn" aria-label="القائمة">☰</button><input id="q" type="search" placeholder="ابحث عن كلمة" aria-label="بحث"><button id="pick" aria-label="تحديد نوتات">☑️</button><button id="new" aria-label="نوتة جديدة" style="font-size:24px;line-height:1;min-width:48px">+</button></div>
+<div class="row"><button id="menuBtn" aria-label="القائمة">☰</button><input id="q" type="search" placeholder="ابحث عن كلمة" aria-label="بحث"><button id="pick" aria-label="تحديد نوتات">☑️</button><button id="new" aria-label="نوتة جديدة" style="font-size:40px;line-height:1;min-width:48px">+</button></div>
 <div id="shade" hidden></div><aside id="menu" hidden><button id="close" aria-label="إغلاق">✖</button><button id="bin">🗑️ المحذوفات</button><label for="filter">🏷️ الموضوعات</label><select id="filter" hidden></select><select id="sort" aria-label="الترتيب"><option value="mod">آخر تعديل</option><option value="title">العنوان</option><option value="label">الموضوع</option></select><button id="backup" hidden>تنزيل نسخة احتياطية</button><button id="load">استرجاع نسخة</button><input id="loadfile" type="file" accept=".json" hidden><div class="row"><button id="bigger">A+</button><button id="smaller">A-</button><button id="lockset">قفل بكلمة سر</button></div><div id="lockform" hidden><input id="newpass" type="password" placeholder="كلمة سر جديدة" style="width:100%"><button id="savepass">حفظ</button><small>سيبها فاضية واحفظ لإلغاء القفل.</small></div><button id="clean">حذف النوتات الفاضية</button></aside>
 <div id="selbar" hidden><div class="row"><span id="selcount" style="flex:1"></span><button id="selall">الكل</button><button id="selshare" aria-label="مشاركة">📤</button><button id="selpdf" hidden>PDF</button><button id="seldel" aria-label="حذف">🗑️</button><div class="row"><input id="sellabel" list="labels" maxlength="30" placeholder="🏷️ اسم الموضوع" aria-label="اسم الموضوع"><button id="selset">ضيف للموضوع</button></div></div>
 </div>
@@ -63,9 +64,8 @@ const firebaseConfig={apiKey:'AIzaSyC1u_35ndJfivXZlA8hTcirjRmnCiPhSXg',authDomai
 const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
 let signedIn=new Promise(()=>{});
 if(firebaseConfig.apiKey&&window.firebase){firebase.initializeApp(firebaseConfig);firebase.firestore().enablePersistence().catch(()=>{});
-signedIn=new Promise(res=>{const btn=document.createElement('button');btn.textContent='سجّل دخول بجيميل';btn.style.cssText='display:block;margin:8px auto';
-btn.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert('ما قدرتش أسجل الدخول: '+e.message));
-firebase.auth().onAuthStateChanged(u=>{if(u){btn.remove();res(u)}else document.body.prepend(btn)})})}
+signedIn=new Promise(res=>{const btn=document.createElement('button');btn.id='signin';btn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:middle" aria-hidden="true"><path d="M19 7a8.5 8.5 0 1 0 1.5 5H12"/></svg> تسجيل الدخول بجوجل';btn.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert('ما قدرتش أسجل الدخول: '+e.message));
+firebase.auth().onAuthStateChanged(u=>{if(u){btn.remove();res(u)}else{const l=document.getElementById('lockset');l?l.before(btn):document.body.prepend(btn)}})})}
 const db={collection:path=>{const c=firebase.firestore().collection(path);return{doc:id=>c.doc(id),onSnapshot:(f,err)=>c.onSnapshot({includeMetadataChanges:true},s=>{const docs=s.docs.filter(d=>!d.id.startsWith('img-'));f({docs,metadata:{fromCache:s.metadata.fromCache&&!docs.length}})},err)}}};
 const imgDoc=id=>firebase.firestore().doc('data/users/'+firebase.auth().currentUser.uid+'/'+id);
 const shrink=async file=>{const b=await createImageBitmap(file);let max=1600,q=.8,out;do{const k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8}while(out.length>900000);return out};
@@ -210,7 +210,7 @@ const el=(tag,id,text)=>{const e=document.createElement(tag);if(id)e.id=id;if(te
 const selrestore=el('button','selrestore','↩ استرجاع');selrestore.hidden=true;$('selall').after(selrestore);
 selrestore.onclick=()=>{const s=chosen();if(!s.length)return;s.forEach(n=>{n.trash=0;push(n)});stopPick();save();show();$('msg').textContent='رجع '+s.length+' نوتة'};
 const remind=el('input','remind');remind.type='datetime-local';remind.setAttribute('aria-label','تذكير');
-for(const[title,items]of[['تنسيق',[...document.querySelectorAll('[data-add]'),$('bold'),$('pv')]],['ملفات',[$('attach'),$('pdf')]],['ذكاء اصطناعي',[$('sum'),$('fix')]],['تذكير',[remind]],['اللون',[$('swatches')]]]){const h=el('b','',title);h.style.width='100%';$('more').append(h,...items)}
+for(const[title,items]of[['تنسيق',[...document.querySelectorAll('[data-add]'),$('bold'),$('pv')]],['ملفات',[$('attach'),$('pdf')]],['تذكير',[remind]],['اللون',[$('swatches')]]]){const h=el('b','',title);h.style.width='100%';$('more').append(h,...items)}
 remind.onchange=()=>{if(!cur||cur.trash)return;cur.remind=remind.value;save();$('msg').textContent=remind.value?'النوتة هتظهر فوق في ميعادها لما تفتح التطبيق.':'اتشال التذكير.'};
 const viewBtn=el('button','viewmode');let rows=false;try{rows=localStorage.getItem('notes-view')==='rows'}catch(e){}
 $('backup').before(viewBtn);const label=()=>{viewBtn.innerHTML=svg(rows?'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>':'<path d="M4 6h16M4 12h16M4 18h16"/>')+(rows?' عرض كروت':' عرض قائمة')};label();
